@@ -317,7 +317,7 @@ var RequestBin = Utility.extend({
     var me = this;
     request.head(me.publicUrl+'/ping_fenix',{
       headers:{
-        'user-agent':'fenix'
+        'user-agent':'Ignatius Web Server'
       }
     },function(err,res,body){
       if (err){
@@ -425,17 +425,54 @@ var RequestBin = Utility.extend({
    * Executed when the restart is complete.
    */
   unshare: function(cb){
-    var me = this, ars = this.autoRestartTunnel;
+    var me = this, ars = this.autoRestartTunnel, tunnel = this.tunnel;
     this.autoRestartTunnel = false;
 
-    this.tunnel.once('close',function(){
+    if (!tunnel){
+      cb && cb();
+      return;
+    }
+
+    var finished = false,
+        timeout = setTimeout(function(){
+          if (finished){
+            return;
+          }
+          finished = true;
+          me.tunnel = null;
+          me.publicUrl = null;
+          me.shared = false;
+          cb && cb();
+        },5000);
+
+    tunnel.once('close',function(){
+      if (finished){
+        return;
+      }
+      finished = true;
+      clearTimeout(timeout);
       me.autoRestartTunnel = ars;
       setTimeout(function(){
+        me.publicUrl = null;
+        me.shared = false;
+        me.tunnel = null;
         cb && cb();
       },500);
     });
 
-    this.tunnel.close();
+    try {
+      tunnel.close();
+    } catch (e) {
+      if (!finished){
+        finished = true;
+        clearTimeout(timeout);
+        me.publicUrl = null;
+        me.shared = false;
+        me.tunnel = null;
+        me.syslog.warn('Unable to close public tunnel: '+e.message);
+        cb && cb();
+      }
+    }
   },
 
   /**

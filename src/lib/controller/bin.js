@@ -141,11 +141,11 @@ var UI = {
     }
   },
   _growl:{
-    app: new Growler.GrowlApplication('Fenix'),
+    app: new Growler.GrowlApplication('Ignatius Web Server'),
     init: function(){
       UI._growl.app.setNotifications({
         'Status': {
-          displayname: 'Fenix Receiver',
+          displayname: 'Ignatius Web Server Receiver',
           enabled: true,
           icon: require('fs').readFileSync('./lib/icons/webhooks.png')
         }
@@ -163,7 +163,7 @@ var UI = {
     if (typeof msg === 'string'){
       msg = {
         text: msg,
-        title: 'Fenix Alert'
+        title: 'Ignatius Web Server Alert'
         //sticky,
         //priority (1,2,3,4,5.... 2 = critical),
         //icon
@@ -185,23 +185,23 @@ RequestBrowser.on('start',UI.server.start);
 RequestBrowser.on('share',function(){
   UI.server.share.apply(this,arguments);
   UI.notify({
-    title: 'Fenix Receiver Shared',
-    text: 'The Fenix Receiver is now shared publicly.'
+    title: 'Ignatius Web Server Receiver Shared',
+    text: 'The Ignatius Web Server receiver is now shared publicly.'
   });
 });
 RequestBrowser.on('unshare',function(){
   UI.server.unshare.apply(this,arguments);
   UI.notify({
-    title: 'Fenix Receiver Unshared',
-    text: 'The Fenix Receiver is no longer shared publicly.'
+    title: 'Ignatius Web Server Receiver Unshared',
+    text: 'The Ignatius Web Server receiver is no longer shared publicly.'
   });
   global.track.event('Webhook Receiver','unshare','Unshared Webhook Receiver',1).send();
 });
 RequestBrowser.on('stop', function(){
   UI.server.stop.apply(this,arguments);
   UI.notify({
-    title: 'Fenix Receiver Stopped',
-    text: 'The Fenix Receiver server has stopped.'
+    title: 'Ignatius Web Server Receiver Stopped',
+    text: 'The Ignatius Web Server receiver server has stopped.'
   });
 });
 RequestBrowser.on('request',UI.server.request);

@@ -1,6 +1,6 @@
 <html>
   <head>
-    <title>Fenix Web Servers</title>
+    <title>About Ignatius Web Server</title>
     <!-- build:css ../css/core.css -->
     <link rel="stylesheet" href="../css/main.css"/>
     <link rel="stylesheet" href="../css/animate.min.css"/>
@@ -16,15 +16,15 @@
         overflow-y: auto;
         overflow-x: hidden;
         padding: 12px;
-        background: #131313 url('../icons/fenix.png');
+        background: #131313 url('../icons/ignatius-window.png');
         background-repeat: no-repeat;
         background-attachment: fixed;
-        background-position: -10px 20px;
-        background-size: 120px;
+        background-position: 8px 12px;
+        background-size: 48px;
       }
 
       BODY > div {
-        border-top: 6px solid rgba(197,59,46,.8);
+        border-top: 6px solid rgba(8,127,140,.9);
         border-radius: 2px;
         display: block;
         position: absolute;
@@ -36,7 +36,7 @@
 
       BODY > div > div {
         position: absolute;
-        left: 105px;
+        left: 64px;
         right: 30px;
         top: 5px;
         bottom: 30px;
@@ -85,25 +85,25 @@
   <body class="hasservers">
     <div>
       <div>
-        <h1 id="name" style="margin: 0;">Fenix</h1>
-        Author: <span id="author"></span><br/>
-        <div id="contrib">Contributors: <span id="contributors"></span><br/></div>
-        <div id="buildinfo" style="color: #ffd700; font-weight: bold;"></div>
-        <br/> <a href="javascript:open('http://fenixwebserver.com');">Fenixwebserver.com</a>
+        <h1 id="name" style="margin: 0;">Ignatius Web Server 1.0</h1>
+        Author: Harley Ellis<br/>
+        <br/>Independently maintained by Harley Ellis; not affiliated with or endorsed by upstream software projects. See Credits.html for third-party acknowledgements and notices.
         <hr/>
-        <a href="javascript:open('http://fenixwebserver.com/help');">Documentation | </a>
-        <a href="javascript:open('https://github.com/HarEllis/IgnatiusWebServer/issues');">Submit an Issue | Suggestion</a>
+        <a href="javascript:open('https://github.com/HarEllis/IgnatiusWebServer');">Ignatius Web Server on GitHub | </a>
+        <a href="javascript:open('https://github.com/HarEllis/IgnatiusWebServer/issues');">Submit an Issue or Suggestion</a>
         <hr/>
-        <div style="background-color: #212121;border:1px solid #000;padding:4px;border-radius:2px;font-size:14px;"><b>Like Fenix?</b> Donate at <a href="javascript:open('http://gittip.com/coreybutler/');">gittip.com</a>.</div>
-        <p>Fenix is licensed under the GPL license, available at http://www.gnu.org/licenses/gpl-2.0.html. Notices, terms and
-        conditions pertaining to third party software are located at https://github.com/HarEllis/IgnatiusWebServer and incorporated by reference herein.</p>
-        <p><a href="javascript:open('https://github.com/HarEllis/IgnatiusWebServer/releases');" class="simple">Check for Updates</a> or follow the project on <a href="javascript:open('https://github.com/HarEllis/IgnatiusWebServer');" class="simple">GitHub</a>.</p>
-        <p>Copyright &copy; 2014 Ecor Ventures, LLC and its licensors. All rights reserved.</p>
+        <p>Ignatius Web Server is licensed under GNU GPL version 3.0 or later; see the included LICENSE file and <a href="javascript:open('https://www.gnu.org/licenses/gpl-3.0.html');">GPL-3.0</a>. Third-party components may be governed by separate license terms; consult their applicable notices.</p>
+        <p>Follow Ignatius Web Server on <a href="javascript:open('https://github.com/HarEllis/IgnatiusWebServer');" class="simple">GitHub</a> for project updates.</p>
+        <p style="margin-top: 16px;">Maintained by Harley Ellis 2026.</p>
+        <p id="buildinfo"></p>
       </div>
     </div>
     <a href="javascript:closeme();" id="close">&times;</a>
     <script type="text/javascript">
       var gui = require('nw.gui');
+      var buildInfo = require('./lib/build-info.json');
+      document.getElementById('name').textContent = 'Ignatius Web Server ' + require('./package.json').version;
+      document.getElementById('buildinfo').textContent = 'Build ' + buildInfo.buildNumber + ' | ' + buildInfo.buildDate;
 
       function open(url){
         gui.Shell.openExternal(url);
@@ -113,29 +113,6 @@
         gui.Window.get(this).hide();
       }
 
-      function getContribs(){
-        return (require('./package.json').contributors||[]).map(function(person){
-          return person.name;
-        }).join(', ');
-      };
-
-      var pkg = require('./package.json');
-      
-      // Load and display build info
-      try {
-        var buildInfo = require('../build-info.json');
-        document.getElementById('buildinfo').innerHTML = 'Build ' + buildInfo.buildNumber + ' | ' + buildInfo.buildDate;
-      } catch(e) {
-        // Build info file not found, that's okay - it's created during automated builds
-        console.log('Build info file not found');
-      }
-      
-      document.getElementById('name').innerHTML = document.getElementById('name').innerHTML+' '+pkg.version;
-      document.getElementById('author').innerHTML = '<a class="simple" href="javascript:open(\''+pkg.author.url+'\');">'+pkg.author.name+'</a>';
-      document.getElementById('contributors').innerHTML = getContribs();
-      if (document.getElementById('contributors').innerHTML.trim().length > 0){
-        document.getElementById('contrib').classList.add('show');
-      }
     </script>
   </body>
 </html>

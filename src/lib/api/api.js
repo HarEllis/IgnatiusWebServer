@@ -8,7 +8,7 @@ api.use(express.urlencoded());
 
 api.use(function(req,res,next){
   res.set({
-    'x-powered-by': 'Fenix'
+    'x-powered-by': 'Ignatius Web Server'
   });
   next();
 });

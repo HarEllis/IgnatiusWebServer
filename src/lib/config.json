@@ -1,7 +1,6 @@
 {
   "dev": true,
-  "googleanalytics": "UA-49695003-4",
-  "icon": "./lib/icons/fenix.png",
+  "icon": "./lib/icons/ignatius-window.png",
   "splash": {
     "width": 600,
     "height": 400
@@ -17,7 +16,7 @@
       "position": "center",
       "width": 990,
       "height": 700,
-      "title": "Fenix Request Browser",
+      "title": "Ignatius Web Server Request Browser",
       "icon": "./lib/icons/webhooks.png",
       "close": "hide"
     },
@@ -26,7 +25,7 @@
       "position": "center",
       "width": 600,
       "height": 400,
-      "title": "Fenix Help",
+      "title": "About Ignatius Web Server",
       "close": "hide",
       "frame": false
     }

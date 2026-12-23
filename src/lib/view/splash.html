@@ -8,10 +8,11 @@
         padding: 0;
         margin: 0;
         position: relative;
-        background:  #131313 url('../icons/fenix.png');
+        background:  #131313 url('../icons/ignatius.png');
         background-repeat:no-repeat;
         background-attachment:fixed;
-        background-position:center;
+        background-position:center 62%;
+        background-size:400px auto;
         color:#fff;
       }
 
@@ -32,16 +33,16 @@
 
       @keyframes rotateglow
       {
-        0%   {transform: rotate(0deg); text-shadow: 0 0 2px #f00; color: #f00;}
-        50%  {text-shadow: 0 0 20px #0f0; color: #0f0;}
-        100% {transform: rotate(360deg); text-shadow: 0 0 2px #f00; color: #f00;}
+        0%   {transform: rotate(0deg); text-shadow: 0 0 2px #0080ff; color: #0080ff;}
+        50%  {text-shadow: 0 0 20px #80c0ff; color: #80c0ff;}
+        100% {transform: rotate(360deg); text-shadow: 0 0 2px #0080ff; color: #0080ff;}
       }
 
       @-webkit-keyframes rotateglow
       {
-        0%   {-webkit-transform: rotate(0deg); text-shadow: 0 0 2px #f00; color: #f00;}
-        50%  {text-shadow: 0 0 40px #0f0; color: #0f0;}
-        100% {-webkit-transform: rotate(360deg); text-shadow: 0 0 2px #f00; color: #f00;}
+        0% {-webkit-transform: rotate(0deg); text-shadow: 0 0 2px #0080ff; color: #0080ff;}
+        50% {text-shadow: 0 0 40px #80c0ff; color: #80c0ff;}
+        100% {-webkit-transform: rotate(360deg); text-shadow: 0 0 2px #0080ff; color: #0080ff;}
       }
 
       header {
@@ -76,10 +77,13 @@
     <header>Update Available</header>
     <div class="loader">&there4;</div>
     <footer>
-      Created by Corey Butler.<br/>
-      Copyright &copy; 2014 Ecor Ventures, LLC. All Rights Reserved.
+      Ignatius Web Server, independently maintained by Harley Ellis.<br/>
+      Maintained by Harley Ellis 2026.<br/>
+      <span id="buildinfo"></span>
     </footer>
     <script type="text/javascript">
+      var buildInfo = require('./lib/build-info.json');
+      document.getElementById('buildinfo').textContent = 'Build ' + buildInfo.buildNumber + ' | ' + buildInfo.buildDate;
       var update = (localStorage.getItem('updateavailable')||'false') === 'true';
       if (update){
         document.getElementsByTagName('header')[0].classList.add('show');

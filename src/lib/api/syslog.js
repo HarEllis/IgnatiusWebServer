@@ -22,7 +22,7 @@ var Syslog = Utility.extend({
 				configurable: false,
 				value: {}
 			},
-			
+
 			/**
 			 * @method prelog
 			 * Preprocessing for log messages.
@@ -71,6 +71,17 @@ var Syslog = Utility.extend({
 			
 		});
 	},
+
+	persist: function(msg) {
+		var fs = require('fs'),
+			path = require('path'),
+			now = new Date(),
+			date = [now.getFullYear(), now.getMonth()+1, now.getDate()].map(function(part) {
+				return part < 10 ? '0'+part : part.toString();
+			}).join('-'),
+			logFile = path.join(Syslog.ensureLogDirectory(), 'ignatius-'+date+'.log');
+		fs.appendFileSync(logFile,msg+'\n');
+	},
 	
 	/**
 	 * @method log
@@ -82,6 +93,7 @@ var Syslog = Utility.extend({
 	log: function(msg) {
 		msg = this.prelog('['+this.timestamp+'] '+msg);
 		this.syslog[+new Date] = msg;
+		this.persist(msg);
 		this.emit('log',msg);
 	},
 	
@@ -95,6 +107,7 @@ var Syslog = Utility.extend({
 	error: function(msg) {
 		msg = this.prelog('['+this.timestamp+'] '+'ERROR: '+msg);
 		this.syslog[+new Date] = msg;
+		this.persist(msg);
 		this.emit('errormsg',msg);
 	},
 	
@@ -108,6 +121,52 @@ var Syslog = Utility.extend({
 	warn: function(msg) {
 		msg = this.prelog('['+this.timestamp+'] '+'WARNING: '+msg);
 		this.syslog[+new Date] = msg;
+		this.persist(msg);
 		this.emit('warn',msg);
 	}
 });
+
+Syslog.getLogDirectory = function() {
+	var path = require('path');
+	switch (process.platform) {
+		case 'win32':
+			if (!process.env.APPDATA) {
+				throw new Error('APPDATA is not defined; cannot locate the Ignatius Web Server logs folder.');
+			}
+			return path.join(require('./lib/api/appdata').getApplicationDirectory(),'logs');
+		case 'darwin':
+			return path.join(process.env.HOME || process.cwd(),'Library','Application Support','Fenix','logs');
+		default:
+			return path.join(process.env.HOME || process.cwd(),'.fenix','logs');
+	}
+};
+
+Syslog.ensureLogDirectory = function() {
+	var fs = require('fs'),
+		path = require('path'),
+		directory = Syslog.getLogDirectory(),
+		parent = path.dirname(directory);
+
+	if (!fs.existsSync(directory)) {
+		if (parent !== directory && !fs.existsSync(parent)) {
+			Syslog.ensureDirectory(parent);
+		}
+		fs.mkdirSync(directory);
+	}
+	require('./lib/api/appdata').migrateLegacyLogs(directory);
+	return directory;
+};
+
+Syslog.ensureDirectory = function(directory) {
+	var fs = require('fs'),
+		path = require('path'),
+		parent = path.dirname(directory);
+
+	if (fs.existsSync(directory)) {
+		return;
+	}
+	if (parent !== directory && !fs.existsSync(parent)) {
+		Syslog.ensureDirectory(parent);
+	}
+	fs.mkdirSync(directory);
+};

@@ -414,12 +414,12 @@ var Server = Utility.extend({
                   return;
                 }
               } else {
-                if (req.url.indexOf('/fenixassets/') >= 0){
-                  var pfile = require('path').resolve(require('path').join('lib',req.url.substr(req.url.indexOf('/fenixassets'),req.url.length).replace('fenixassets','public')));
+                if (req.url.indexOf('/ignatiusassets/') >= 0){
+                  var pfile = require('path').resolve(require('path').join('lib',req.url.substr(req.url.indexOf('/ignatiusassets'),req.url.length).replace('ignatiusassets','public')));
                   var ext = require('path').extname(req.url).substr(1,require('path').extname(req.url).length-1);
                   if (ext === 'ico'){
                     try {
-                      require('fs').readFile(require('path').resolve(require('path').join('lib',req.url.replace('fenixassets','icons'))),function(err,data){
+                      require('fs').readFile(require('path').resolve(require('path').join('lib',req.url.replace('ignatiusassets','icons'))),function(err,data){
                         res.statusCode = 200;
                         res.end(data);
                       });
@@ -428,10 +428,10 @@ var Server = Utility.extend({
                       res.statusCode = 500;
                       res.end(e.message);
                     }
-                  } else if (require('path').basename(req.url).toLowerCase() === 'fenix.png') {
+                  } else if (require('path').basename(req.url).toLowerCase() === 'ignatius.png') {
                     try {
                       require('fs').readFile(require('path').resolve(
-                        require('path').join('lib',req.url.substr(req.url.indexOf('/fenixassets'),req.url.length).replace('fenixassets','icons'))),function(err,data){
+                        require('path').join('lib',req.url.substr(req.url.indexOf('/ignatiusassets'),req.url.length).replace('ignatiusassets','icons'))),function(err,data){
                         res.setHeader('Content-Type','image/png');
                         res.statusCode = 200;
                         res.end(data);
@@ -510,7 +510,10 @@ var Server = Utility.extend({
             me.sockets.push(socket);
             socket.setTimeout(4000);
             socket.on('close',function(){
-              me.sockets.splice(me.sockets.indexOf(socket), 1);
+              var index = me.sockets.indexOf(socket);
+              if (index >= 0){
+                me.sockets.splice(index, 1);
+              }
             });
           });
 
@@ -650,19 +653,48 @@ var Server = Utility.extend({
    * Stop sharing the server publicly.
    */
   unshare: function(cb){
-    if (!this.shared){
+    if (!this.shared || !this.tunnel){
       cb && cb();
       return;
     }
 
-    if (cb){
-      this.tunnel.once('close',function(){
-        setTimeout(function(){
+    var me = this,
+        tunnel = this.tunnel,
+        finished = false,
+        timeout = setTimeout(function(){
+          if (finished){
+            return;
+          }
+          finished = true;
+          me._url = null;
+          me.shared = false;
+          me.sharing = false;
+          me.tunnel = null;
           cb && cb();
-        },500);
-      });
+        },5000);
+
+    function onClose(){
+      if (finished){
+        return;
+      }
+      finished = true;
+      clearTimeout(timeout);
+      setTimeout(function(){
+        me._url = null;
+        me.shared = false;
+        me.sharing = false;
+        me.tunnel = null;
+        cb && cb();
+      },500);
     }
-    this.tunnel.close();
+
+    tunnel.once('close',onClose);
+    try {
+      tunnel.close();
+    } catch (e) {
+      me.syslog.warn('Unable to close public tunnel: '+e.message);
+      onClose();
+    }
   },
 
   /**
@@ -792,7 +824,7 @@ var Server = Utility.extend({
    * @private
    */
   closeAllSockets: function(){
-    this.sockets.forEach(function(socket){
+    this.sockets.slice().forEach(function(socket){
       socket.destroy();
     });
   },
@@ -805,56 +837,64 @@ var Server = Utility.extend({
    */
   stop: function(cb){
     var me = this;
+    if (this.stopping){
+      cb && this.once('stop',cb);
+      return;
+    }
     this.starting = false;
     if (!this.running){
+      this.stopping = false;
       me.emit('stop',me);
       cb && cb();
       return;
     }
     this.stopping = true;
     if (this.shared){
-      var to = setTimeout(function(){
-        throw new Error('Server timed out while unsharing.');
-      },3000);
-      this.once('unshare',function(){
-        clearTimeout(to);
-        me.http.once('close',function(){
-          me.running = false;
-          me.stopping = false;
-          /**
-           * @event stop
-           * Fired when the server is stopped. Sends the Server objects as a handler argument.
-           */
-          me.emit('stop',me);
-          me.syslog.log('Server stopped on port '+me.port.toString()+'.');
-          cb && cb();
-        });
-        me.http.close();
-        me.closeAllSockets(); // Force sockets to close.
-      });
       this.unshare();
-    } else if (this.running){
-      try {
-        this.http.once('close',function(){
+    }
+
+    var stopped = false,
+        timeout = setTimeout(function(){
+          if (stopped){
+            return;
+          }
+          stopped = true;
+          me.closeAllSockets();
           me.running = false;
           me.stopping = false;
           me.emit('stop',me);
           me.syslog.log('Server stopped on port '+me.port.toString()+'.');
           cb && cb();
-        });
-        this.http.close();
-        this.closeAllSockets();
-      } catch(e) {
-        console.dir(e);
-        if (e.message.toLowerCase().indexOf('not running') >= 0){
-          cb && cb();
-        } else {
-          throw e;
-        }
+        },5000);
+
+    function onStopped(){
+      if (stopped){
+        return;
       }
-    } else {
-      this.emit('stop',this);
+      stopped = true;
+      clearTimeout(timeout);
+      me.running = false;
+      me.stopping = false;
+      /**
+       * @event stop
+       * Fired when the server is stopped. Sends the Server objects as a handler argument.
+       */
+      me.emit('stop',me);
+      me.syslog.log('Server stopped on port '+me.port.toString()+'.');
       cb && cb();
+    }
+
+    try {
+      this.http.once('close',onStopped);
+      this.http.close(onStopped);
+    } catch(e) {
+      console.dir(e);
+      if (e.message && e.message.toLowerCase().indexOf('not running') >= 0){
+        this.http.removeListener('close',onStopped);
+        onStopped();
+      } else {
+        throw e;
+      }
     }
   }
 });

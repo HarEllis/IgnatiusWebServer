@@ -30,6 +30,7 @@ var UI = {
           +'</div>'
           +'</div>'
         );
+        document.getElementById(server.id).children[1].children[2].title = server.path;
         UI.server.listen();
         UI.wizard.hide(cb);
 
@@ -51,6 +52,7 @@ var UI = {
       x[0].setAttribute('data-hint','Open http://127.0.0.1:'+s.port.toString());
       x[1].innerHTML = s.port.toString();
       x[2].innerHTML = s.path;
+      x[2].title = s.path;
     },
     start: function(id){
       var s = ROUTER.getServer(id);
@@ -99,8 +101,9 @@ var UI = {
       });
       $('#servers > div > div:last-child > div:nth-child(3)').off('click').on('click',function(e){
         var s = ROUTER.getServer(e.currentTarget.parentNode.parentNode.id);
-        UI.server[s.running===true?'stop':'start'](s.id);
+        var action = s.running===true?'stop':'start';
         UI.server.mask(s.id,s.running?'Stopping...':'Starting...');
+        UI.server[action](s.id);
       });
       $('#servers > div > div:last-child > div:nth-child(4)').off('click').on('click',function(e){
         var s = ROUTER.getServer(e.currentTarget.parentNode.parentNode.id);
@@ -363,13 +366,13 @@ var UI = {
     }
   },
   _growl:{
-    app: new Growler.GrowlApplication('Fenix'),
+    app: new Growler.GrowlApplication('Ignatius Web Server'),
     init: function(){
       UI._growl.app.setNotifications({
         'Status': {
-          displayname: 'Fenix Server Status',
+          displayname: 'Ignatius Web Server Status',
           enabled: true,
-          icon: require('fs').readFileSync('./lib/icons/fenix.png')
+          icon: require('fs').readFileSync('./lib/icons/ignatius-window.png')
         }
       });
       UI._growl.app.register();
@@ -390,7 +393,7 @@ var UI = {
     if (typeof msg === 'string'){
       msg = {
         text: msg,
-        title: 'Fenix Alert'
+        title: 'Ignatius Web Server Alert'
         //sticky,
         //priority (1,2,3,4,5.... 2 = critical),
         //icon

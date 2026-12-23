@@ -75,7 +75,7 @@ var Router = Utility.extend({
 
       /**
        * @property {Object} servers
-       * Contains the servers managed by this instance of Fenix.
+       * Contains the servers managed by this instance of Ignatius.
        * @private
        */
       servers: {
@@ -137,7 +137,11 @@ var Router = Utility.extend({
         get: function(){
           var p = require('path');
           switch (process.platform.toLowerCase()) {
-            case 'win32': return p.join(process.env.APPDATA,'Fenix','servers.fnx');
+            case 'win32':
+              var appdata = require('./lib/api/appdata'),
+                serverstore = p.join(appdata.getApplicationDirectory(),'servers.fnx');
+              appdata.migrateLegacyServerFile(serverstore);
+              return serverstore;
             case 'darwin': return '/Users/Shared/Fenix.localized/servers.fnx';
             default: return p.resolve(p.join('./','servers.fnx'));
           }

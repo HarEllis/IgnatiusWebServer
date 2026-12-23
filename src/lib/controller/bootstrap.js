@@ -9,8 +9,6 @@ var fs = require('fs'),
       splash: path.join('.','lib','view','splash.html'),
       main: path.join('.','lib','view','main.html')
     },
-    uuid = require('node-uuid')
-    ua = require('universal-analytics'),
     active = null;
 
 process.on('uncaughtexception',function(e){
@@ -30,6 +28,8 @@ if (config.dev){
 var ganoop = function(){
   return {send:function(){}};
 }
+
+localStorage.removeItem('fid');
 
 // Generate global references
 Object.defineProperties(global,{
@@ -56,17 +56,10 @@ Object.defineProperties(global,{
   track: {
     enumerable: true,
     get: function(){
-      // Get ID
-      if(localStorage.getItem('fid') === undefined){
-        localStorage.setItem('fid',uuid.v4());
-      }
-      if (configuration.googleanalytics){
-        return {
-          event: ganoop,
-          pageview: ganoop
-        };
-      }
-      return ua(configuration.googleanalytics,localStorage.getItem('fid'));
+      return {
+        event: ganoop,
+        pageview: ganoop
+      };
     }
   },
   pkg: {

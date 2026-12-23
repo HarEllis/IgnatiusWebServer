@@ -1,10 +1,11 @@
 {
   "main": "index.html",
-  "name": "fenix reborn",
-  "description": "Beautifully simple static web servers reborn!.",
-  "version": "1.0",
+  "name": "ignatius-web-server",
+  "description": "A Windows desktop app for managing local web servers and inspecting webhook requests.",
+  "license": "GPL-3.0-or-later",
+  "version": "1.0.0",
   "keywords": [
-    "fenix",
+    "ignatius",
     "send",
     "web",
     "server",
@@ -13,21 +14,15 @@
     "request"
   ],
   "author": {
-    "name": "Corey Butler",
-    "email": "corey@coreybutler.com",
-    "url": "http://coreybutler.com"
-  },
-  "contributors": [
-  {
     "name": "Harley Ellis",
     "email": "privacymatters42069@gmail.com",
     "url": "https://github.com/HarEllis"
-  }
-],
+  },
+  "contributors": [],
   "no-edit-menu": true,
   "window": {
-    "title": "Fenix Web Servers",
-    "icon": "./lib/icons/fenix.png",
+    "title": "Ignatius Web Server",
+    "icon": "./lib/icons/ignatius-window.png",
     "toolbar": false,
     "width": 400,
     "height": 600,
@@ -49,9 +44,7 @@
     "growler": "0.0.1",
     "request": "2.30.0",
     "express": "3.4.8",
-    "semver": "2.2.1",
-    "node-uuid": "1.4.1",
-    "universal-analytics": "0.3.4"
+    "semver": "2.2.1"
   },
   "devDependencies": {
     "grunt": "0.4.4",
