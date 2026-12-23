@@ -88,15 +88,16 @@
         <h1 id="name" style="margin: 0;">Fenix</h1>
         Author: <span id="author"></span><br/>
         <div id="contrib">Contributors: <span id="contributors"></span><br/></div>
+        <div id="buildinfo" style="color: #ffd700; font-weight: bold;"></div>
         <br/> <a href="javascript:open('http://fenixwebserver.com');">Fenixwebserver.com</a>
         <hr/>
         <a href="javascript:open('http://fenixwebserver.com/help');">Documentation | </a>
-        <a href="javascript:open('http://github.com/coreybutler/fenix/issues');">Submit an Issue | Suggestion</a>
+        <a href="javascript:open('https://github.com/HarEllis/IgnatiusWebServer/issues');">Submit an Issue | Suggestion</a>
         <hr/>
         <div style="background-color: #212121;border:1px solid #000;padding:4px;border-radius:2px;font-size:14px;"><b>Like Fenix?</b> Donate at <a href="javascript:open('http://gittip.com/coreybutler/');">gittip.com</a>.</div>
         <p>Fenix is licensed under the GPL license, available at http://www.gnu.org/licenses/gpl-2.0.html. Notices, terms and
-        conditions pertaining to third party software are located at http://github.com/coreybutler/fenix and incorporated by reference herein.</p>
-        <p><a href="javascript:open('http://fenixwebserver.com/#register');" class="simple">Register</a> to receive updates, follow the project on <a href="javascript:open('http://github.com/coreybutler/fenix');" class="simple">GitHub</a> or the author on <a href="javascript:open('http://twitter.com/goldglovecb');" class="simple">Twitter</a>.</p>
+        conditions pertaining to third party software are located at https://github.com/HarEllis/IgnatiusWebServer and incorporated by reference herein.</p>
+        <p><a href="javascript:open('https://github.com/HarEllis/IgnatiusWebServer/releases');" class="simple">Check for Updates</a> or follow the project on <a href="javascript:open('https://github.com/HarEllis/IgnatiusWebServer');" class="simple">GitHub</a>.</p>
         <p>Copyright &copy; 2014 Ecor Ventures, LLC and its licensors. All rights reserved.</p>
       </div>
     </div>
@@ -119,6 +120,16 @@
       };
 
       var pkg = require('./package.json');
+      
+      // Load and display build info
+      try {
+        var buildInfo = require('../build-info.json');
+        document.getElementById('buildinfo').innerHTML = 'Build ' + buildInfo.buildNumber + ' | ' + buildInfo.buildDate;
+      } catch(e) {
+        // Build info file not found, that's okay - it's created during automated builds
+        console.log('Build info file not found');
+      }
+      
       document.getElementById('name').innerHTML = document.getElementById('name').innerHTML+' '+pkg.version;
       document.getElementById('author').innerHTML = '<a class="simple" href="javascript:open(\''+pkg.author.url+'\');">'+pkg.author.name+'</a>';
       document.getElementById('contributors').innerHTML = getContribs();

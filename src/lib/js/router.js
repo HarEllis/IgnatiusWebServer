@@ -145,9 +145,9 @@ ROUTER.on('loadserver',function(server){
 });
 
 ROUTER.on('loadcomplete',function(){
-  require('request').get('https://api.github.com/repos/coreybutler/fenix/releases',{
+  require('request').get('https://api.github.com/repos/HarEllis/IgnatiusWebServer/releases',{
     headers: {
-      'user-agent':'Fenix'
+      'user-agent':'Ignatius'
     }
   },function(error,response,body){
     try {
