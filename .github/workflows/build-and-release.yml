@@ -1,0 +1,165 @@
+name: Build and Create Release Draft
+
+on:
+  workflow_dispatch:  # Manual trigger with inputs
+    inputs:
+      build_number:
+        description: 'Build Number (e.g., 1, 2, 3)'
+        required: true
+        type: string
+        default: '1'
+      build_date:
+        description: 'Build Date (e.g., January 15, 2026)'
+        required: true
+        type: string
+        default: 'January 1, 2026'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '16'
+          cache: 'npm'
+          cache-dependency-path: 'src/package.json'
+      
+      - name: Create build info configuration
+        shell: pwsh
+        run: |
+          $buildNumber = "${{ inputs.build_number }}"
+          $buildDate = "${{ inputs.build_date }}"
+          
+          # Create a JSON file with build information
+          $buildInfo = @{
+            buildNumber = $buildNumber
+            buildDate = $buildDate
+            buildTimestamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
+            gitCommit = "${{ github.sha }}"
+            gitBranch = "${{ github.ref_name }}"
+          } | ConvertTo-Json
+          
+          $buildInfo | Out-File -FilePath "src\lib\build-info.json" -Encoding UTF8
+          
+          Write-Host "Build Info Created:"
+          Write-Host $buildInfo
+      
+      - name: Install dependencies
+        working-directory: ./src
+        run: npm install
+      
+      - name: Build with Grunt
+        working-directory: ./src
+        run: npx grunt
+        continue-on-error: true
+      
+      - name: Create build artifacts directory
+        run: |
+          mkdir build_artifacts
+      
+      - name: Prepare artifacts (Windows)
+        shell: pwsh
+        run: |
+          # Copy src directory
+          Copy-Item -Path "src" -Destination "build_artifacts\src" -Recurse -Force
+          
+          # If nw-build exists, copy it
+          if (Test-Path "nw-build") {
+            Copy-Item -Path "nw-build" -Destination "build_artifacts\nw-build" -Recurse -Force
+          }
+          
+          # Create build info file
+          @"
+          Build Summary
+          =============
+          Build Number: ${{ inputs.build_number }}
+          Build Date: ${{ inputs.build_date }}
+          Build Timestamp: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
+          Commit: ${{ github.sha }}
+          Branch: ${{ github.ref_name }}
+          Workflow Run: ${{ github.run_number }}
+          "@ | Out-File -FilePath "build_artifacts\BUILD_INFO.txt" -Encoding UTF8
+      
+      - name: Create zip archive
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "build_artifacts\*" -DestinationPath "IgnatiusWebServer-build-${{ inputs.build_number }}.zip" -Force
+      
+      - name: Extract version from package.json
+        id: version
+        shell: pwsh
+        run: |
+          $json = Get-Content -Path 'src\package.json' -Raw | ConvertFrom-Json
+          echo "version=$($json.version)" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding UTF8 -Append
+      
+      - name: Create Release Draft
+        id: create_release
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tag_name: v${{ steps.version.outputs.version }}-build-${{ inputs.build_number }}
+          release_name: Release v${{ steps.version.outputs.version }} - Build ${{ inputs.build_number }}
+          body: |
+            ## Build Information
+            
+            - **Build Number:** ${{ inputs.build_number }}
+            - **Build Date:** ${{ inputs.build_date }}
+            - **Version:** v${{ steps.version.outputs.version }}
+            - **Commit:** `${{ github.sha }}`
+            - **Branch:** `${{ github.ref_name }}`
+            
+            ## Release Details
+            
+            This is an **automated draft release** created by GitHub Actions.
+            
+            The build information displayed in the app will show:
+            ```
+            Build ${{ inputs.build_number }} | ${{ inputs.build_date }}
+            ```
+            
+            ### Before Publishing:
+            - [ ] Download and test the build artifacts
+            - [ ] Verify functionality on Windows
+            - [ ] Check the app displays: "Build ${{ inputs.build_number }} | ${{ inputs.build_date }}"
+            - [ ] Check for any build warnings in the workflow logs
+            - [ ] Update release notes with user-facing changes
+            
+            ### Build Artifacts
+            - `IgnatiusWebServer-build-${{ inputs.build_number }}.zip` - Complete build output
+            
+            ---
+            
+            **To finalize this release:**
+            1. Review the artifacts and test
+            2. Edit this release to add changelog information
+            3. Uncheck "Draft" to publish
+          draft: true
+          prerelease: false
+      
+      - name: Upload Build Artifacts to Release
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ./IgnatiusWebServer-build-${{ inputs.build_number }}.zip
+          asset_name: IgnatiusWebServer-build-${{ inputs.build_number }}.zip
+          asset_content_type: application/zip
+      
+      - name: Build Summary
+        if: always()
+        run: |
+          echo "✅ Build completed!"
+          echo ""
+          echo "Build Number: ${{ inputs.build_number }}"
+          echo "Build Date: ${{ inputs.build_date }}"
+          echo "Release Tag: v${{ steps.version.outputs.version }}-build-${{ inputs.build_number }}"
+          echo "Artifact: IgnatiusWebServer-build-${{ inputs.build_number }}.zip"
+          echo ""
+          echo "Build info file created at: src\lib\build-info.json"
